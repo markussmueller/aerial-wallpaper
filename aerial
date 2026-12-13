@@ -1,0 +1,585 @@
+#!/usr/bin/python3 -I
+"""aerial: put your own video behind one of macOS's aerial wallpaper tiles, keep it there, and check the unlock.
+
+  aerial status                     what is chosen, what is in place, whether the wallpaper processes run
+  aerial swap VIDEO [--asset ID] [--thumbnail PNG] [--dry-run] [--force]
+                                    back up Apple's video for the chosen aerial and put VIDEO in its place
+  aerial restore [--dry-run] [--redownload]
+                                    put Apple's video back
+  aerial restart [--dry-run]        restart WallpaperAgent together with the aerials extension
+  aerial unlocks [--hours N]        read the log: did the video slow down into the desktop at each unlock?
+  aerial guard run                  one pass of the background guard (what the LaunchAgent runs)
+  aerial guard install|uninstall    add or remove the LaunchAgent that runs the guard every 5 minutes
+  aerial guard off|on               pause or resume the guard without uninstalling it
+
+VIDEO must be in the aerial format; make it with aerial-encode. Runs as you, no sudo.
+"""
+import argparse
+import datetime as dt
+import json
+import mmap
+import os
+import plistlib
+import re
+import shutil
+import subprocess
+import sys
+import time
+
+TEST_HOME = os.environ.get("AERIAL_TEST_HOME")  # tests: a fake home folder; nothing outside it is touched
+HOME = TEST_HOME or os.path.expanduser("~")
+WALLPAPER = os.path.join(HOME, "Library/Application Support/com.apple.wallpaper")
+AERIALS = os.path.join(WALLPAPER, "aerials")
+INDEX = os.path.join(WALLPAPER, "Store/Index.plist")
+STATE_DIR = os.path.join(HOME, "Library/Application Support/aerial-wallpaper")
+CONFIG = os.path.join(STATE_DIR, "config.json")
+GUARD_STATE = os.path.join(STATE_DIR, "guard-state.json")
+UNLOCKS = os.path.join(STATE_DIR, "unlocks.md")
+OFF = os.path.join(STATE_DIR, "off")
+LABEL = "io.github.markussmueller.aerial-wallpaper.guard"
+AGENT_PLIST = os.path.join(HOME, "Library/LaunchAgents", LABEL + ".plist")
+GUARD_LOG = os.path.join(HOME, "Library/Logs/aerial-wallpaper.log")
+EXTENSION = "WallpaperAerialsExtension"
+AGENT = "WallpaperAgent"
+XATTRS = ("SourceURL", "LastETag")  # macOS compares these with Apple's catalogue to decide whether to re-download
+TS = "%Y-%m-%d %H:%M:%S"
+RESTART_GAP = 15 * 60
+
+
+class Fail(Exception):
+    pass
+
+
+def say(msg):
+    print(msg, flush=True)
+
+
+# ---------- files ----------
+
+def video_path(asset):
+    return os.path.join(AERIALS, "videos", asset + ".mov")
+
+
+def thumb_path(asset):
+    return os.path.join(AERIALS, "thumbnails", asset + ".png")
+
+
+def kept_path(asset, which, ext="mov"):
+    """which: 'ours' (your video, the guard's master) or 'apple' (the backup of Apple's file)."""
+    return os.path.join(STATE_DIR, "%s.%s.%s" % (asset, which, ext))
+
+
+def clone(src, dst):
+    """APFS clone when possible (no extra disk space), plain copy otherwise. Extended attributes come along."""
+    if subprocess.run(["/bin/cp", "-c", src, dst], capture_output=True).returncode != 0:
+        subprocess.run(["/bin/cp", src, dst], check=True)
+
+
+def get_xattr(path, name):
+    r = subprocess.run(["/usr/bin/xattr", "-p", name, path], capture_output=True, text=True)
+    return r.stdout.rstrip("\n") if r.returncode == 0 else None
+
+
+def set_xattr(path, name, value):
+    subprocess.run(["/usr/bin/xattr", "-w", name, value, path], check=True)
+
+
+def same_file(a, b):
+    """Cheap identity check for large videos: size, first and last MiB."""
+    try:
+        if os.path.getsize(a) != os.path.getsize(b):
+            return False
+        with open(a, "rb") as fa, open(b, "rb") as fb:
+            if fa.read(1 << 20) != fb.read(1 << 20):
+                return False
+            size = os.path.getsize(a)
+            fa.seek(max(0, size - (1 << 20)))
+            fb.seek(max(0, size - (1 << 20)))
+            return fa.read() == fb.read()
+    except OSError:
+        return False
+
+
+def sample_groups(path):
+    """Grouping types of the file's sgpd boxes; an aerial needs tscl and tsas (HEVC temporal layers)."""
+    found = set()
+    with open(path, "rb") as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as m:
+        i = m.find(b"sgpd")
+        while i >= 0:
+            found.add(bytes(m[i + 8:i + 12]).decode("ascii", "replace"))
+            i = m.find(b"sgpd", i + 4)
+    return found
+
+
+def chosen_aerials():
+    """Asset IDs of the aerials chosen anywhere in System Settings › Wallpaper."""
+    try:
+        with open(INDEX, "rb") as f:
+            store = plistlib.load(f)
+    except (OSError, ValueError, plistlib.InvalidFileException):
+        return set()
+    ids = set()
+
+    def walk(o):
+        if isinstance(o, dict):
+            if "aerials" in str(o.get("Provider", "")) and isinstance(o.get("Configuration"), bytes):
+                try:
+                    asset = plistlib.loads(o["Configuration"]).get("assetID")
+                except Exception:
+                    asset = None
+                if asset:
+                    ids.add(asset)
+            for v in o.values():
+                walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+    walk(store)
+    return ids
+
+
+def load_json(path, default):
+    try:
+        with open(path) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return default
+
+
+def save_json(path, data):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path + ".tmp", "w") as f:
+        json.dump(data, f, indent=1)
+    os.replace(path + ".tmp", path)
+
+
+# ---------- processes ----------
+
+def pids(name):
+    if TEST_HOME is not None:
+        running = os.environ.get("AERIAL_TEST_RUNNING", EXTENSION + "," + AGENT).split(",")
+        return ["1"] if name in running else []
+    r = subprocess.run(["/usr/bin/pgrep", "-u", str(os.getuid()), "-x", name], capture_output=True, text=True)
+    return r.stdout.split()
+
+
+def restart(dry=False):
+    """Restart WallpaperAgent together with the aerials extension. launchd brings the agent straight back, the
+    agent starts the extension and redraws the desktop. Never stop the extension alone: the agent does not
+    restart it, every wallpaper update then fails with NSCocoaErrorDomain 4099 and the desktop turns black."""
+    targets = pids(EXTENSION) + pids(AGENT)
+    if dry or TEST_HOME is not None:
+        say("would restart %s and %s (%d processes)" % (AGENT, EXTENSION, len(targets)))
+        return True
+    for pid in targets:
+        subprocess.run(["/bin/kill", "-TERM", pid])
+    for _ in range(30):
+        time.sleep(0.5)
+        if pids(AGENT) and pids(EXTENSION):
+            say("restarted %s and %s" % (AGENT, EXTENSION))
+            return True
+    say("restarted %s; %s is not back yet (it may start when the wallpaper is next drawn; check `aerial status`)"
+        % (AGENT, EXTENSION))
+    return False
+
+
+# ---------- the log ----------
+
+def log_lines(kind, since, until):
+    """(time, message) pairs from the unified log. kind: 'extension' or 'agent'."""
+    if kind == "extension":
+        pred = ('process == "WallpaperAerialsExtension" AND (eventMessage CONTAINS "Presentation Mode" '
+                'OR eventMessage CONTAINS "RampingDown" OR eventMessage CONTAINS "Pause Action" '
+                'OR eventMessage CONTAINS "VideoSampleReadingErrors" OR eventMessage CONTAINS "failed to acquire")')
+    else:
+        pred = ('process == "WallpaperAgent" AND eventMessage CONTAINS "extension.aerials" '
+                'AND eventMessage CONTAINS "4099"')
+    fixture_dir = os.environ.get("AERIAL_TEST_LOGS")
+    if fixture_dir:
+        with open(os.path.join(fixture_dir, kind + ".log")) as f:
+            raw = f.read()
+    else:
+        r = subprocess.run(["/usr/bin/log", "show", "--info", "--style", "compact", "--start", since, "--end", until,
+                            "--predicate", pred], capture_output=True, text=True, timeout=240)
+        if r.returncode != 0:
+            raise Fail("log show failed: " + r.stderr.strip()[:200])
+        raw = r.stdout
+    out = []
+    for line in raw.splitlines():
+        m = re.match(r"^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)\.\d+ ", line)
+        if m and since <= m.group(1) <= until:
+            out.append((m.group(1), line[m.end():]))
+    return out
+
+
+def classify(lines):
+    """Each unlock (Presentation Mode 'locked' -> 'default') as (time, result, evidence).
+    clean: the video slowed down into the desktop. failed: the extension could not read the video for the
+    slow-down (a file without HEVC temporal layers). not playing: the displays were asleep or the video paused,
+    so that unlock proves nothing either way."""
+    events = []
+    for i, (t, msg) in enumerate(lines):
+        if not ("Presentation Mode:" in msg and "'locked'" in msg and "-> 'default'" in msg):
+            continue
+        t0 = dt.datetime.strptime(t, TS)
+        if events and abs((t0 - dt.datetime.strptime(events[-1][0], TS)).total_seconds()) <= 3:
+            continue  # one line per display
+        near = [m for (u, m) in lines[max(0, i - 10):i + 40]
+                if abs((dt.datetime.strptime(u, TS) - t0).total_seconds()) <= 5]
+        errors = [m for m in near if "VideoSampleReadingErrors" in m or "failed to acquire" in m]
+        if errors:
+            events.append((t, "failed", errors[0].strip()[-160:]))
+        elif any("Switch to .beginRampingDown" in m for m in near):
+            events.append((t, "clean", "slowed down, no sample error"))
+        else:
+            events.append((t, "not playing", "displays asleep or video paused; proves nothing"))
+    return events
+
+
+def agent_errors(since, until):
+    return [t for (t, m) in log_lines("agent", since, until) if "4099" in m]
+
+
+# ---------- commands ----------
+
+def cmd_status(_args):
+    chosen = sorted(chosen_aerials())
+    cfg = load_json(CONFIG, None)
+    say("chosen aerial: " + (", ".join(chosen) if chosen else "none (System Settings › Wallpaper has no aerial chosen)"))
+    if cfg:
+        a = cfg["asset"]
+        live = video_path(a)
+        if not os.path.exists(live):
+            state = "missing (macOS purged it; the guard puts it back)"
+        elif same_file(live, kept_path(a, "ours")):
+            state = "your video"
+        else:
+            state = "Apple's video (the guard puts yours back while the tile is chosen)"
+        say("swapped: %s since %s; in place now: %s" % (a, cfg.get("swapped_at", "?"), state))
+        if a not in chosen:
+            say("  note: that tile is not chosen right now, so your video is not showing")
+    else:
+        say("swapped: nothing (run `aerial swap VIDEO`)")
+    for name in (AGENT, EXTENSION):
+        say("%s: %s" % (name, "running" if pids(name) else "NOT running"))
+    loaded = os.path.exists(AGENT_PLIST)
+    say("guard: %s%s" % ("installed" if loaded else "not installed", ", paused (`aerial guard on` resumes)" if os.path.exists(OFF) else ""))
+    st = load_json(GUARD_STATE, {})
+    if st.get("events"):
+        t, r, e = st["events"][-1]
+        say("last unlock seen by the guard: %s %s (%s)" % (t, r, e))
+    return 0
+
+
+def cmd_swap(args):
+    dry = args.dry_run
+    new = os.path.abspath(args.video)
+    if not os.path.isfile(new):
+        raise Fail("no such file: " + new)
+    groups = sample_groups(new)
+    if not {"tscl", "tsas"} <= groups and not args.force:
+        raise Fail("%s has no HEVC temporal layers (sample groups found: %s). macOS would play it on the lock "
+                   "screen but fail at every unlock. Make it with `aerial-encode` first, or pass --force."
+                   % (os.path.basename(new), " ".join(sorted(groups)) or "none"))
+    if args.thumbnail and not os.path.isfile(args.thumbnail):
+        raise Fail("no such file: " + args.thumbnail)
+    chosen = chosen_aerials()
+    asset = args.asset
+    if not asset:
+        if len(chosen) != 1:
+            raise Fail("pick exactly one aerial in System Settings › Wallpaper first (chosen now: %s), or pass --asset ID"
+                       % (", ".join(sorted(chosen)) or "none"))
+        asset = next(iter(chosen))
+    if not re.match(r"^[0-9A-F-]{36}$", asset):
+        raise Fail("not an aerial asset ID: " + asset)
+    live = video_path(asset)
+    if not os.path.exists(live):
+        raise Fail("macOS has not downloaded this aerial yet (%s is missing). Let the tile download in System "
+                   "Settings › Wallpaper, then run this again." % live)
+    ours, apple = kept_path(asset, "ours"), kept_path(asset, "apple")
+    cfg = load_json(CONFIG, None)
+    if cfg and cfg["asset"] != asset:
+        raise Fail("you already swapped %s; run `aerial restore` first (one tile at a time)" % cfg["asset"])
+    live_is_ours = cfg is not None and same_file(live, ours)
+    if live_is_ours:
+        src = cfg["SourceURL"]
+        etag = cfg["LastETag"]
+    else:
+        src, etag = get_xattr(live, "SourceURL"), get_xattr(live, "LastETag")
+        if not src or not etag:
+            raise Fail("%s does not carry Apple's SourceURL and LastETag attributes; without them macOS would "
+                       "download Apple's video again. Is this really Apple's file?" % live)
+    say("aerial %s%s" % (asset, " (dry run: nothing is changed)" if dry else ""))
+    steps = []
+    if not live_is_ours:
+        steps.append(("back up Apple's video to " + apple, lambda: (os.path.exists(apple) and os.remove(apple), clone(live, apple))))
+    steps.append(("keep your video as " + ours, lambda: (os.path.exists(ours) and os.remove(ours), clone(new, ours))))
+    tmp = os.path.join(os.path.dirname(live), "." + asset + ".swap.mov")
+
+    def put_in_place():
+        if os.path.exists(tmp):
+            os.remove(tmp)
+        clone(ours, tmp)
+        set_xattr(tmp, "SourceURL", src)
+        set_xattr(tmp, "LastETag", etag)
+        os.chmod(tmp, 0o644)
+        os.replace(tmp, live)
+    steps.append(("copy it in place with Apple's SourceURL and LastETag, then rename it over " + live, put_in_place))
+    if args.thumbnail:
+        thumb = thumb_path(asset)
+        apple_thumb, ours_thumb = kept_path(asset, "apple", "png"), kept_path(asset, "ours", "png")
+        if os.path.exists(thumb) and not (cfg and cfg.get("thumbnail")):
+            steps.append(("back up the tile picture to " + apple_thumb, lambda: shutil.copyfile(thumb, apple_thumb)))
+        steps.append(("use %s as the tile picture" % args.thumbnail,
+                      lambda: (shutil.copyfile(args.thumbnail, ours_thumb), shutil.copyfile(args.thumbnail, thumb))))
+    record = {"asset": asset, "SourceURL": src, "LastETag": etag, "source_video": new,
+              "thumbnail": bool(args.thumbnail or (cfg and cfg.get("thumbnail"))),
+              "swapped_at": dt.datetime.now().strftime(TS)}
+    steps.append(("write " + CONFIG, lambda: save_json(CONFIG, record)))
+    if not dry:
+        os.makedirs(STATE_DIR, exist_ok=True)
+    for text, action in steps:
+        say(("would " if dry else "") + text)
+        if not dry:
+            action()
+    restart(dry)
+    if not dry:
+        say("done. Lock the Mac (Ctrl-Cmd-Q), wait a few seconds, unlock, then run `aerial unlocks --hours 1`.")
+        if not os.path.exists(AGENT_PLIST):
+            say("macOS may purge or re-download the video later; `aerial guard install` keeps it in place.")
+    return 0
+
+
+def cmd_restore(args):
+    dry = args.dry_run
+    cfg = load_json(CONFIG, None)
+    if not cfg:
+        raise Fail("nothing is swapped (no %s)" % CONFIG)
+    asset = cfg["asset"]
+    live, apple, ours = video_path(asset), kept_path(asset, "apple"), kept_path(asset, "ours")
+    steps = []
+    if os.path.exists(apple) and not args.redownload:
+        tmp = os.path.join(os.path.dirname(live), "." + asset + ".restore.mov")
+
+        def put_back():
+            if os.path.exists(tmp):
+                os.remove(tmp)
+            clone(apple, tmp)
+            os.replace(tmp, live)
+        steps.append(("put Apple's video back from " + apple, put_back))
+    else:
+        steps.append(("delete %s so macOS downloads Apple's video again" % live,
+                      lambda: os.path.exists(live) and os.remove(live)))
+    apple_thumb = kept_path(asset, "apple", "png")
+    if cfg.get("thumbnail") and os.path.exists(apple_thumb):
+        steps.append(("put Apple's tile picture back", lambda: shutil.copyfile(apple_thumb, thumb_path(asset))))
+    for p in (ours, apple, kept_path(asset, "ours", "png"), apple_thumb, CONFIG):
+        if os.path.exists(p):
+            steps.append(("remove " + p, lambda p=p: os.remove(p)))
+    for text, action in steps:
+        say(("would " if dry else "") + text)
+        if not dry:
+            action()
+    restart(dry)
+    if not dry and os.path.exists(AGENT_PLIST):
+        say("the guard has nothing to do now; `aerial guard uninstall` removes it.")
+    return 0
+
+
+def cmd_restart(args):
+    restart(args.dry_run)
+    return 0
+
+
+def cmd_unlocks(args):
+    until = dt.datetime.now()
+    since = until - dt.timedelta(hours=args.hours)
+    events = classify(log_lines("extension", since.strftime(TS), until.strftime(TS)))
+    if not events:
+        say("no unlocks in the last %g hours" % args.hours)
+    for t, r, e in events:
+        say("%s  %-11s %s" % (t, r, e))
+    return 0
+
+
+def guard_pass(now=None):
+    """One pass of the guard. Returns the lines it reports."""
+    notes = []
+    cfg = load_json(CONFIG, None)
+    if os.path.exists(OFF):
+        return ["paused (%s exists)" % OFF]
+    if not cfg:
+        return ["nothing swapped; nothing to do"]
+    asset = cfg["asset"]
+    if asset not in chosen_aerials():
+        return ["tile %s is not chosen; leaving everything alone" % asset]
+    now = now or dt.datetime.now()
+    state = load_json(GUARD_STATE, {"since": cfg.get("swapped_at", now.strftime(TS)), "events": []})
+    live, ours = video_path(asset), kept_path(asset, "ours")
+    if not os.path.exists(ours):
+        return ["your kept video %s is gone; run `aerial swap` again" % ours]
+
+    # 1. Keep the video in place.
+    replaced = False
+    if not same_file(live, ours):
+        if os.path.exists(live):
+            # Apple's file came back (a catalogue change). Its attributes are the newest; keep them and the file.
+            src, etag = get_xattr(live, "SourceURL"), get_xattr(live, "LastETag")
+            if src and etag:
+                cfg["SourceURL"], cfg["LastETag"] = src, etag
+            apple = kept_path(asset, "apple")
+            if os.path.exists(apple):
+                os.remove(apple)
+            clone(live, apple)
+            why = "Apple's video was back"
+        else:
+            why = "the video was missing (purged)"
+        tmp = os.path.join(os.path.dirname(live), "." + asset + ".guard.mov")
+        if os.path.exists(tmp):
+            os.remove(tmp)
+        clone(ours, tmp)
+        set_xattr(tmp, "SourceURL", cfg["SourceURL"])
+        set_xattr(tmp, "LastETag", cfg["LastETag"])
+        os.chmod(tmp, 0o644)
+        os.replace(tmp, live)
+        save_json(CONFIG, cfg)
+        replaced = True
+        notes.append("put your video back: " + why)
+    ours_thumb = kept_path(asset, "ours", "png")
+    if cfg.get("thumbnail") and os.path.exists(ours_thumb):
+        cur = thumb_path(asset)
+        if not (os.path.exists(cur) and same_file(cur, ours_thumb)):
+            shutil.copyfile(ours_thumb, cur)
+            notes.append("put your tile picture back")
+
+    # 2. Health: no extension, or the agent cannot reach it (4099), means a black desktop.
+    since = (dt.datetime.strptime(state["since"], TS) - dt.timedelta(seconds=10)).strftime(TS)
+    until = (now - dt.timedelta(seconds=15)).strftime(TS)  # the last seconds are read on the next pass
+    broken = None
+    if not replaced:
+        if not pids(EXTENSION):
+            broken = EXTENSION + " is not running"
+        else:
+            errs = agent_errors(since, until)
+            if errs:
+                broken = "%s cannot reach %s (NSCocoaErrorDomain 4099, last at %s)" % (AGENT, EXTENSION, errs[-1])
+    last = state.get("restarted_at")
+    if replaced or broken:
+        if broken and last and (now - dt.datetime.strptime(last, TS)).total_seconds() < RESTART_GAP:
+            notes.append(broken + "; restarted at %s already, waiting" % last)
+        else:
+            restart()
+            state["restarted_at"] = now.strftime(TS)
+            if broken:
+                notes.append(broken + "; restarted the wallpaper agent")
+
+    # 3. Unlock watch.
+    seen = {e[0] for e in state["events"]}
+    for e in classify(log_lines("extension", since, until)):
+        if e[0] not in seen and e[0] >= cfg.get("swapped_at", ""):
+            state["events"].append(list(e))
+            notes.append("unlock %s: %s" % (e[0], e[1]))
+    state["events"] = state["events"][-200:]
+    state["since"] = until
+    save_json(GUARD_STATE, state)
+    write_unlocks(state["events"])
+    return notes or ["all in place"]
+
+
+def write_unlocks(events):
+    lines = ["# Unlocks since the swap", "",
+             "clean: the video slowed down into the desktop. failed: macOS could not read the video for the slow-down. "
+             "not playing: the displays were asleep, so the unlock proves nothing.", "",
+             "| time | result | evidence |", "|---|---|---|"]
+    lines += ["| %s | %s | %s |" % (t, r, e.replace("|", "/")) for t, r, e in events[-50:]]
+    with open(UNLOCKS + ".tmp", "w") as f:
+        f.write("\n".join(lines) + "\n")
+    os.replace(UNLOCKS + ".tmp", UNLOCKS)
+
+
+def launchctl(*a):
+    if TEST_HOME is not None:
+        say("would run: launchctl " + " ".join(a))
+        return 0
+    return subprocess.run(["/bin/launchctl"] + list(a), capture_output=True, text=True).returncode
+
+
+def cmd_guard(args):
+    os.makedirs(STATE_DIR, exist_ok=True)
+    if args.action == "run":
+        stamp = dt.datetime.now().strftime(TS)
+        for n in guard_pass():
+            say("%s %s" % (stamp, n))
+        return 0
+    if args.action == "off":
+        open(OFF, "w").close()
+        say("guard paused; `aerial guard on` resumes it")
+        return 0
+    if args.action == "on":
+        if os.path.exists(OFF):
+            os.remove(OFF)
+        say("guard resumed")
+        return 0
+    domain = "gui/%d" % os.getuid()
+    if args.action == "install":
+        script = os.path.realpath(__file__)
+        plist = {"Label": LABEL, "ProgramArguments": ["/usr/bin/python3", "-I", script, "guard", "run"],
+                 "StartInterval": 300, "RunAtLoad": True, "ProcessType": "Background", "LowPriorityIO": True,
+                 "StandardOutPath": GUARD_LOG, "StandardErrorPath": GUARD_LOG}
+        os.makedirs(os.path.dirname(AGENT_PLIST), exist_ok=True)
+        os.makedirs(os.path.dirname(GUARD_LOG), exist_ok=True)
+        launchctl("bootout", domain + "/" + LABEL)
+        with open(AGENT_PLIST, "wb") as f:
+            plistlib.dump(plist, f)
+        if launchctl("bootstrap", domain, AGENT_PLIST) != 0:
+            raise Fail("launchctl could not load " + AGENT_PLIST)
+        say("guard installed: runs every 5 minutes from %s; log: %s" % (script, GUARD_LOG))
+        say("keep this folder where it is; the LaunchAgent points at it.")
+        return 0
+    if args.action == "uninstall":
+        launchctl("bootout", domain + "/" + LABEL)
+        if os.path.exists(AGENT_PLIST):
+            os.remove(AGENT_PLIST)
+        say("guard removed")
+        return 0
+    raise Fail("unknown guard action " + args.action)
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(prog="aerial", description=__doc__.split("\n")[0],
+                                formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = p.add_subparsers(dest="cmd")
+    sub.add_parser("status").set_defaults(fn=cmd_status)
+    s = sub.add_parser("swap")
+    s.add_argument("video")
+    s.add_argument("--asset", help="asset ID of the tile (default: the one aerial chosen in System Settings)")
+    s.add_argument("--thumbnail", help="PNG for the tile in System Settings (214x130, see aerial-encode --thumbnail)")
+    s.add_argument("--dry-run", action="store_true")
+    s.add_argument("--force", action="store_true", help="swap even without HEVC temporal layers")
+    s.set_defaults(fn=cmd_swap)
+    r = sub.add_parser("restore")
+    r.add_argument("--dry-run", action="store_true")
+    r.add_argument("--redownload", action="store_true", help="delete the file so macOS downloads Apple's again")
+    r.set_defaults(fn=cmd_restore)
+    rs = sub.add_parser("restart")
+    rs.add_argument("--dry-run", action="store_true")
+    rs.set_defaults(fn=cmd_restart)
+    u = sub.add_parser("unlocks")
+    u.add_argument("--hours", type=float, default=24)
+    u.set_defaults(fn=cmd_unlocks)
+    g = sub.add_parser("guard")
+    g.add_argument("action", choices=["run", "install", "uninstall", "off", "on"])
+    g.set_defaults(fn=cmd_guard)
+    args = p.parse_args(argv)
+    if not getattr(args, "fn", None):
+        print(__doc__)
+        return 2
+    try:
+        return args.fn(args)
+    except Fail as e:
+        print("aerial: " + str(e), file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

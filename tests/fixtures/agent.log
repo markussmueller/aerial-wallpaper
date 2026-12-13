@@ -1,0 +1,10 @@
+Timestamp               Ty Process[PID:TID]
+2026-12-10 19:29:13.697 Df WallpaperAgent[3938:84b889] [com.apple.wallpaper:extension-proxy] interruptionHandler called for com.apple.wallpaper.extension.aerials
+2026-12-12 20:56:55.327 Df WallpaperAgent[746:1233e09] [com.apple.wallpaper:extension-proxy] interruptionHandler called for com.apple.wallpaper.extension.aerials
+2026-12-13 00:00:00.295 E  WallpaperAgent[746:13e7f11] [com.apple.wallpaper:extension-proxy] ED69007D: ERROR - [com.apple.wallpaper.extension.aerials] handleNotification NSNotificationName(_rawValue: SignificantTimeChangeNotification): NSCocoaErrorDomain (4099) <private>
+2026-12-13 08:28:49.648 E  WallpaperAgent[746:182666a] [com.apple.wallpaper:extension-proxy] 8EB79403: ERROR - [com.apple.wallpaper.extension.aerials] wallpaper(3DCC1152) update: NSCocoaErrorDomain (4099) <private>
+2026-12-13 08:28:49.648 E  WallpaperAgent[746:182666a] [com.apple.wallpaper:extension-proxy] E5D84A62: ERROR - [com.apple.wallpaper.extension.aerials] wallpaper(9F600CF9) update: NSCocoaErrorDomain (4099) <private>
+2026-12-13 08:28:49.751 E  WallpaperAgent[746:182e7d9] [com.apple.wallpaper:extension-proxy] EF86BEA9: ERROR - [com.apple.wallpaper.extension.aerials] wallpaper(3DCC1152) update: NSCocoaErrorDomain (4099) <private>
+2026-12-13 08:28:49.751 E  WallpaperAgent[746:182e7d9] [com.apple.wallpaper:extension-proxy] 175DB513: ERROR - [com.apple.wallpaper.extension.aerials] wallpaper(9F600CF9) update: NSCocoaErrorDomain (4099) <private>
+2026-12-13 08:28:51.026 E  WallpaperAgent[746:182666a] [com.apple.wallpaper:extension-proxy] D6D9A7C6: ERROR - [com.apple.wallpaper.extension.aerials] wallpaper(3DCC1152) update: NSCocoaErrorDomain (4099) <private>
+2026-12-13 08:28:51.026 E  WallpaperAgent[746:182e7d1] [com.apple.wallpaper:extension-proxy] C9DE6CB9: ERROR - [com.apple.wallpaper.extension.aerials] wallpaper(9F600CF9) update: NSCocoaErrorDomain (4099) <private>

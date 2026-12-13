@@ -1,0 +1,6 @@
+aerial-encode
+*.mov
+*.mp4
+*.png
+__pycache__/
+.DS_Store

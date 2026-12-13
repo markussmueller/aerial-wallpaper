@@ -1,0 +1,154 @@
+#!/usr/bin/python3 -I
+"""tv-aerials: list and download the Apple TV screen saver clips, including the tvOS «TV & Movies» ones.
+
+  tv-aerials list [--category NAME]          every clip in Apple TV's catalogue, with its ID
+  tv-aerials get ID|SHOT [--quality Q] [--out DIR]
+                                             download one clip (Q: 4K-SDR, 4K-HDR, 1080-SDR, 1080-HDR; default 4K-SDR)
+
+How it finds the clips, all with plain HTTPS requests to Apple's public servers (no account, no sign-in, no key):
+  1. Apple's configuration bag for the Apple TV screen saver (bag.itunes.apple.com, profile TVIdleScreen)
+     names the folder of the «cinematic» catalogue.
+  2. That folder holds cinematic.jetpack: a short header, then a tar archive with entries.json (the clip list)
+     and the clip names.
+  3. Each clip in entries.json has direct links to its video files on sylvan.apple.com.
+
+The clips are Apple's. Use them on your own devices only and do not share the files.
+"""
+import argparse
+import io
+import json
+import os
+import plistlib
+import sys
+import tarfile
+import urllib.request
+
+BAG = ("https://bag.itunes.apple.com/bag.xml?format=json&profile=TVIdleScreen&profileVersion=1"
+       "&product=com.apple.idleassetsd&productVersion=1.0&deviceClass=AppleTV&os=tvOS&osVersion=27.3")
+UA = "tv-aerials/1.0"
+QUALITIES = ("4K-SDR", "4K-HDR", "1080-SDR", "1080-HDR")
+
+
+class Fail(Exception):
+    pass
+
+
+def fetch(url, limit=64 << 20):
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return r.read(limit)
+    except OSError as e:
+        raise Fail("cannot fetch %s: %s" % (url, e))
+
+
+def catalogue():
+    """(entries, names): Apple TV's cinematic catalogue and its English clip and category names."""
+    try:
+        bag = json.loads(fetch(BAG))
+    except ValueError:
+        raise Fail("Apple's configuration bag did not answer with JSON; the request format may have changed")
+    base = bag.get("cinematicScreensaverSources")
+    if not base:
+        raise Fail("the bag has no cinematicScreensaverSources (keys: %s)" % ", ".join(sorted(bag)))
+    data = fetch(base.rstrip("/") + "/cinematic.jetpack")
+    start = data.find(b"ustar") - 257  # the tar archive starts after a short header
+    if start < 0:
+        raise Fail("cinematic.jetpack has no tar archive inside; the format may have changed")
+    entries, names = None, {}
+    with tarfile.open(fileobj=io.BytesIO(data[start:]), mode="r:") as tf:
+        for m in tf.getmembers():
+            if m.name.endswith("entries.json"):
+                entries = json.load(tf.extractfile(m))
+            elif m.name.endswith("en.lproj/Localizable.nocache.strings"):
+                try:
+                    names = plistlib.loads(tf.extractfile(m).read())
+                except Exception:
+                    names = {}
+    if not entries:
+        raise Fail("no entries.json in cinematic.jetpack")
+    return entries, names
+
+
+def clip_name(a, names):
+    label = names.get(a.get("localizedNameKey", ""), "") or a.get("accessibilityLabel", "")
+    place = (names.get(a.get("shotID", "") + "_0_LABEL", "") or "").split("\n")[0]
+    return label + (" · " + place if place and place != label else "")
+
+
+def cmd_list(args):
+    entries, names = catalogue()
+    cats = {c["id"]: names.get(c["localizedNameKey"], c["localizedNameKey"]) for c in entries.get("categories", [])}
+    rows = []
+    for a in entries["assets"]:
+        cat = ", ".join(cats.get(c, c) for c in a.get("categories", []))
+        if args.category and args.category.lower() not in cat.lower():
+            continue
+        rows.append((cat, clip_name(a, names), a["id"], a.get("shotID", "")))
+    for cat, name, aid, shot in sorted(rows):
+        print("%-12s %-55s %s  %s" % (cat[:12], name[:55], aid, shot))
+    print("%d clips" % len(rows))
+    return 0
+
+
+def cmd_get(args):
+    entries, names = catalogue()
+    want = args.clip.lower()
+    hits = [a for a in entries["assets"] if want in (a["id"].lower(), a.get("shotID", "").lower())]
+    if not hits:
+        raise Fail("no clip with ID or shot %s; see `tv-aerials list`" % args.clip)
+    a = hits[0]
+    url = a.get("url-" + args.quality)
+    if not url:
+        raise Fail("%s has no %s file (has: %s)" % (a["id"], args.quality,
+                   ", ".join(q for q in QUALITIES if a.get("url-" + q))))
+    os.makedirs(args.out, exist_ok=True)
+    dest = os.path.join(args.out, os.path.basename(url))
+    if os.path.exists(dest):
+        raise Fail(dest + " exists")
+    print("%s (%s) -> %s" % (clip_name(a, names), args.quality, dest), flush=True)
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    tmp = dest + ".part"
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r, open(tmp, "wb") as f:
+            total = int(r.headers.get("Content-Length") or 0)
+            done = 0
+            while True:
+                chunk = r.read(1 << 20)
+                if not chunk:
+                    break
+                f.write(chunk)
+                done += len(chunk)
+                if total and done % (100 << 20) < (1 << 20):
+                    print("  %d of %d MB" % (done >> 20, total >> 20), flush=True)
+    except OSError as e:
+        raise Fail("download failed: %s" % e)
+    os.replace(tmp, dest)
+    print("done. Next: aerial-encode \"%s\" out.mov" % dest)
+    return 0
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(prog="tv-aerials", description=__doc__.split("\n")[0])
+    sub = p.add_subparsers(dest="cmd")
+    ls = sub.add_parser("list")
+    ls.add_argument("--category", help="e.g. «TV & Movies», Landscape, Cityscape, Underwater, Earth")
+    ls.set_defaults(fn=cmd_list)
+    g = sub.add_parser("get")
+    g.add_argument("clip", help="clip ID or shot name from `tv-aerials list`")
+    g.add_argument("--quality", choices=QUALITIES, default="4K-SDR")
+    g.add_argument("--out", default=".")
+    g.set_defaults(fn=cmd_get)
+    args = p.parse_args(argv)
+    if not getattr(args, "fn", None):
+        print(__doc__)
+        return 2
+    try:
+        return args.fn(args)
+    except Fail as e:
+        print("tv-aerials: " + str(e), file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

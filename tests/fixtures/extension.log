@@ -1,0 +1,176 @@
+Timestamp               Ty Process[PID:TID]
+2026-12-10 19:19:58.633 Df WallpaperAerialsExtension[30515:833f70] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'idle'
+2026-12-10 19:20:20.127 Df WallpaperAerialsExtension[30515:833f6e] [com.apple.wallpaper:extension] update: Presentation Mode: 'idle' -> 'default'
+2026-12-10 19:20:20.127 Df WallpaperAerialsExtension[30515:833f6e] [com.apple.wallpaper:video-player] [0A178EEE]: [<private>] Pause Action: Switch to .beginRampingDown
+2026-12-10 19:20:20.127 Df WallpaperAerialsExtension[30515:833f6e] [com.apple.wallpaper:video-player] [0A178EEE]: Switching player state <private> -> .beginRampingDown
+2026-12-10 19:20:20.161 E  WallpaperAerialsExtension[30515:833f6d] [com.apple.wallpaper:video-player] [0A178EEE]: Error handling sample: Error Domain=WallpaperExtensionKit.VideoSampleReadingErrors Code=4.
+2026-12-10 19:20:20.161 Df WallpaperAerialsExtension[30515:833f6d] [com.apple.wallpaper:video-player] [0A178EEE]: Switching player state .beginRampingDown -> <private>
+2026-12-10 19:20:20.161 E  WallpaperAerialsExtension[30515:833f6d] [com.apple.wallpaper:video-player-layer] [<private>]: VideoPlayerLayer failed to acquire next sample due to error: Error Domain=WallpaperExtensionKit.VideoSampleReadingErrors Code=4
+2026-12-10 19:20:20.998 Df WallpaperAerialsExtension[30515:833f6f] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'idle'
+2026-12-10 19:20:31.560 Df WallpaperAerialsExtension[30515:833f6d] [com.apple.wallpaper:extension] update: Presentation Mode: 'idle' -> 'default'
+2026-12-10 19:20:31.560 Df WallpaperAerialsExtension[30515:833f6d] [com.apple.wallpaper:video-player] [0A178EEE]: [<private>] Pause Action: Nothing (state is <private>)
+2026-12-10 19:21:05.383 Df WallpaperAerialsExtension[30515:833f71] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'idle'
+2026-12-10 19:21:11.401 Df WallpaperAerialsExtension[30515:83682f] [com.apple.wallpaper:extension] update: Presentation Mode: 'idle' -> 'default'
+2026-12-10 19:21:11.401 Df WallpaperAerialsExtension[30515:83682f] [com.apple.wallpaper:video-player] [0A178EEE]: [<private>] Pause Action: Nothing (state is <private>)
+2026-12-10 19:21:52.917 Df WallpaperAerialsExtension[30515:8380f2] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'idle'
+2026-12-10 19:21:56.366 Df WallpaperAerialsExtension[30515:836d8f] [com.apple.wallpaper:extension] update: Presentation Mode: 'idle' -> 'default'
+2026-12-10 19:21:56.366 Df WallpaperAerialsExtension[30515:837834] [com.apple.wallpaper:video-player] [0A178EEE]: [<private>] Pause Action: Nothing (state is <private>)
+2026-12-10 19:22:07.396 Df WallpaperAerialsExtension[30515:8376cd] [com.apple.wallpaper:extension] update: Presentation Mode: 'idle' -> 'default'
+2026-12-10 19:22:07.396 Df WallpaperAerialsExtension[30515:8376cd] [com.apple.wallpaper:video-player] [C550AAA9]: [<private>] Pause Action: Switch to .beginRampingDown
+2026-12-10 19:22:07.396 Df WallpaperAerialsExtension[30515:8376cd] [com.apple.wallpaper:video-player] [C550AAA9]: Switching player state <private> -> .beginRampingDown
+2026-12-10 19:22:07.500 Df WallpaperAerialsExtension[30515:837834] [com.apple.wallpaper:video-player] [C550AAA9]: Switching player state .beginRampingDown -> <private>
+2026-12-10 19:22:10.691 Df WallpaperAerialsExtension[30515:8387d4] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'idle'
+2026-12-10 19:22:10.691 Df WallpaperAerialsExtension[30515:8387d5] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'idle'
+2026-12-10 19:22:10.691 Df WallpaperAerialsExtension[30515:8387d4] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'idle'
+2026-12-10 19:22:10.691 Df WallpaperAerialsExtension[30515:8387d5] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'idle'
+2026-12-10 19:22:10.691 Df WallpaperAerialsExtension[30515:8387d8] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'idle'
+2026-12-10 19:22:11.044 Df WallpaperAerialsExtension[30515:8380f2] [com.apple.wallpaper:extension] update: Presentation Mode: 'idle' -> 'default'
+2026-12-10 19:22:11.044 Df WallpaperAerialsExtension[30515:8380f2] [com.apple.wallpaper:video-player] [C37DD13D]: [<private>] Pause Action: Switch to .beginRampingDown
+2026-12-10 19:22:11.044 Df WallpaperAerialsExtension[30515:8380f2] [com.apple.wallpaper:video-player] [C37DD13D]: Switching player state <private> -> .beginRampingDown
+2026-12-10 19:22:11.117 E  WallpaperAerialsExtension[30515:8387d8] [com.apple.wallpaper:video-player] [C37DD13D]: Error handling sample: Error Domain=WallpaperExtensionKit.VideoSampleReadingErrors Code=4.
+2026-12-10 19:22:11.117 Df WallpaperAerialsExtension[30515:8387d8] [com.apple.wallpaper:video-player] [C37DD13D]: Switching player state .beginRampingDown -> <private>
+2026-12-10 19:22:11.117 E  WallpaperAerialsExtension[30515:8387d8] [com.apple.wallpaper:video-player-layer] [<private>]: VideoPlayerLayer failed to acquire next sample due to error: Error Domain=WallpaperExtensionKit.VideoSampleReadingErrors Code=4
+2026-12-10 19:22:14.453 Df WallpaperAerialsExtension[30515:8387d9] [com.apple.wallpaper:extension] update: Presentation Mode: 'idle' -> 'default'
+2026-12-10 19:22:14.454 Df WallpaperAerialsExtension[30515:8387d9] [com.apple.wallpaper:video-player] [09F7D5E4]: [<private>] Pause Action: Switch to .beginRampingDown
+2026-12-10 19:22:14.454 Df WallpaperAerialsExtension[30515:8387d9] [com.apple.wallpaper:video-player] [09F7D5E4]: Switching player state <private> -> .beginRampingDown
+2026-12-10 19:22:14.454 Df WallpaperAerialsExtension[30515:8387d9] [com.apple.wallpaper:extension] update: Presentation Mode: 'idle' -> 'default'
+2026-12-10 19:22:14.454 Df WallpaperAerialsExtension[30515:8387d2] [com.apple.wallpaper:video-player] [1CB83500]: [<private>] Pause Action: Switch to .beginRampingDown
+2026-12-10 19:22:14.454 Df WallpaperAerialsExtension[30515:8387d2] [com.apple.wallpaper:video-player] [1CB83500]: Switching player state <private> -> .beginRampingDown
+2026-12-10 19:22:14.565 E  WallpaperAerialsExtension[30515:8387d2] [com.apple.wallpaper:video-player] [09F7D5E4]: Error handling sample: Error Domain=WallpaperExtensionKit.VideoSampleReadingErrors Code=4.
+2026-12-10 19:22:14.565 Df WallpaperAerialsExtension[30515:8387d2] [com.apple.wallpaper:video-player] [09F7D5E4]: Switching player state .beginRampingDown -> <private>
+2026-12-10 19:22:14.565 E  WallpaperAerialsExtension[30515:8387d2] [com.apple.wallpaper:video-player-layer] [<private>]: VideoPlayerLayer failed to acquire next sample due to error: Error Domain=WallpaperExtensionKit.VideoSampleReadingErrors Code=4
+2026-12-10 19:22:14.582 E  WallpaperAerialsExtension[30515:8387d9] [com.apple.wallpaper:video-player] [1CB83500]: Error handling sample: Error Domain=WallpaperExtensionKit.VideoSampleReadingErrors Code=4.
+2026-12-10 19:22:14.582 Df WallpaperAerialsExtension[30515:8387d9] [com.apple.wallpaper:video-player] [1CB83500]: Switching player state .beginRampingDown -> <private>
+2026-12-10 19:22:14.582 E  WallpaperAerialsExtension[30515:8387d9] [com.apple.wallpaper:video-player-layer] [<private>]: VideoPlayerLayer failed to acquire next sample due to error: Error Domain=WallpaperExtensionKit.VideoSampleReadingErrors Code=4
+2026-12-10 19:24:05.203 Df WallpaperAerialsExtension[30515:8387d7] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'idle'
+2026-12-10 19:24:07.282 Df WallpaperAerialsExtension[30515:8387d6] [com.apple.wallpaper:extension] update: Presentation Mode: 'idle' -> 'default'
+2026-12-10 19:24:07.282 Df WallpaperAerialsExtension[30515:8387d6] [com.apple.wallpaper:video-player] [C37DD13D]: [<private>] Pause Action: Nothing (state is <private>)
+2026-12-10 19:24:11.070 Df WallpaperAerialsExtension[30515:8387d2] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'locked'
+2026-12-10 19:24:11.071 Df WallpaperAerialsExtension[30515:8387d2] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'locked'
+2026-12-10 19:24:11.071 Df WallpaperAerialsExtension[30515:8387d2] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'locked'
+2026-12-10 19:24:13.491 Df WallpaperAerialsExtension[30515:8387d5] [com.apple.wallpaper:extension] update: Presentation Mode: 'locked' -> 'default'
+2026-12-10 19:24:13.491 Df WallpaperAerialsExtension[30515:8387d5] [com.apple.wallpaper:video-player] [09F7D5E4]: [<private>] Pause Action: Nothing (state is <private>)
+2026-12-10 19:24:13.491 Df WallpaperAerialsExtension[30515:8387d9] [com.apple.wallpaper:extension] update: Presentation Mode: 'locked' -> 'default'
+2026-12-10 19:24:13.492 Df WallpaperAerialsExtension[30515:8387d9] [com.apple.wallpaper:video-player] [1CB83500]: [<private>] Pause Action: Nothing (state is <private>)
+2026-12-10 19:37:22.277 Df WallpaperAerialsExtension[57193:861750] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'locked'
+2026-12-10 19:37:22.277 Df WallpaperAerialsExtension[57193:861750] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'locked'
+2026-12-10 20:37:25.484 Df WallpaperAerialsExtension[57193:8e6b94] [com.apple.wallpaper:extension] update: Presentation Mode: 'locked' -> 'default'
+2026-12-10 20:37:25.484 Df WallpaperAerialsExtension[57193:8e6a7b] [com.apple.wallpaper:extension] update: Presentation Mode: 'locked' -> 'default'
+2026-12-10 20:37:25.485 Df WallpaperAerialsExtension[57193:8e6b93] [com.apple.wallpaper:video-player] [BEF48C63]: [<private>] Pause Action: Switch to .beginRampingDown
+2026-12-10 20:37:25.485 Df WallpaperAerialsExtension[57193:8e6b93] [com.apple.wallpaper:video-player] [BEF48C63]: Switching player state <private> -> .beginRampingDown
+2026-12-10 20:37:25.487 Df WallpaperAerialsExtension[57193:8e6a79] [com.apple.wallpaper:video-player] [FA2C6A84]: [<private>] Pause Action: Switch to .beginRampingDown
+2026-12-10 20:37:25.487 Df WallpaperAerialsExtension[57193:8e6a79] [com.apple.wallpaper:video-player] [FA2C6A84]: Switching player state <private> -> .beginRampingDown
+2026-12-10 20:37:25.489 E  WallpaperAerialsExtension[57193:8e6b93] [com.apple.wallpaper:video-player] [BEF48C63]: Error handling sample: Error Domain=WallpaperExtensionKit.VideoSampleReadingErrors Code=4.
+2026-12-10 20:37:25.489 Df WallpaperAerialsExtension[57193:8e6b93] [com.apple.wallpaper:video-player] [BEF48C63]: Switching player state .beginRampingDown -> <private>
+2026-12-10 20:37:25.489 E  WallpaperAerialsExtension[57193:8e6b93] [com.apple.wallpaper:video-player-layer] [<private>]: VideoPlayerLayer failed to acquire next sample due to error: Error Domain=WallpaperExtensionKit.VideoSampleReadingErrors Code=4
+2026-12-10 20:37:25.494 E  WallpaperAerialsExtension[57193:8e6b95] [com.apple.wallpaper:video-player] [FA2C6A84]: Error handling sample: Error Domain=WallpaperExtensionKit.VideoSampleReadingErrors Code=4.
+2026-12-10 20:37:25.494 Df WallpaperAerialsExtension[57193:8e6b95] [com.apple.wallpaper:video-player] [FA2C6A84]: Switching player state .beginRampingDown -> <private>
+2026-12-10 20:37:25.494 E  WallpaperAerialsExtension[57193:8e6b95] [com.apple.wallpaper:video-player-layer] [<private>]: VideoPlayerLayer failed to acquire next sample due to error: Error Domain=WallpaperExtensionKit.VideoSampleReadingErrors Code=4
+2026-12-10 20:48:47.817 Df WallpaperAerialsExtension[57193:8e6b97] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'locked'
+2026-12-10 20:48:47.817 Df WallpaperAerialsExtension[57193:8e6b97] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'locked'
+2026-12-10 20:50:45.311 Df WallpaperAerialsExtension[57193:8e6b95] [com.apple.wallpaper:extension] update: Presentation Mode: 'locked' -> 'default'
+2026-12-10 20:50:45.311 Df WallpaperAerialsExtension[57193:8e6b95] [com.apple.wallpaper:video-player] [FA2C6A84]: [<private>] Pause Action: Nothing (state is <private>)
+2026-12-10 20:50:45.311 Df WallpaperAerialsExtension[57193:8e6b95] [com.apple.wallpaper:extension] update: Presentation Mode: 'locked' -> 'default'
+2026-12-10 20:50:45.311 Df WallpaperAerialsExtension[57193:8e6b95] [com.apple.wallpaper:video-player] [BEF48C63]: [<private>] Pause Action: Nothing (state is <private>)
+2026-12-10 20:55:31.560 Df WallpaperAerialsExtension[57193:8e6a7b] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'locked'
+2026-12-10 20:55:31.560 Df WallpaperAerialsExtension[57193:8e6a7b] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'locked'
+2026-12-10 20:55:37.131 Df WallpaperAerialsExtension[57193:8e6a7a] [com.apple.wallpaper:extension] update: Presentation Mode: 'locked' -> 'default'
+2026-12-10 20:55:37.131 Df WallpaperAerialsExtension[57193:8e6a7a] [com.apple.wallpaper:video-player] [BEF48C63]: [<private>] Pause Action: Nothing (state is <private>)
+2026-12-10 20:55:37.131 Df WallpaperAerialsExtension[57193:8e6b97] [com.apple.wallpaper:extension] update: Presentation Mode: 'locked' -> 'default'
+2026-12-10 20:55:37.131 Df WallpaperAerialsExtension[57193:8e6b97] [com.apple.wallpaper:video-player] [FA2C6A84]: [<private>] Pause Action: Nothing (state is <private>)
+2026-12-10 20:56:55.754 Df WallpaperAerialsExtension[57193:8e6a7a] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'locked'
+2026-12-10 20:56:55.755 Df WallpaperAerialsExtension[57193:8e6a79] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'locked'
+2026-12-10 20:56:56.649 Df WallpaperAerialsExtension[57193:8e6b97] [com.apple.wallpaper:extension] update: Presentation Mode: 'locked' -> 'default'
+2026-12-10 20:56:56.650 Df WallpaperAerialsExtension[57193:8e6b97] [com.apple.wallpaper:video-player] [FA2C6A84]: [<private>] Pause Action: Nothing (state is <private>)
+2026-12-10 20:56:56.650 Df WallpaperAerialsExtension[57193:8e6b97] [com.apple.wallpaper:extension] update: Presentation Mode: 'locked' -> 'default'
+2026-12-10 20:56:56.650 Df WallpaperAerialsExtension[57193:8e6b97] [com.apple.wallpaper:video-player] [BEF48C63]: [<private>] Pause Action: Nothing (state is <private>)
+2026-12-10 20:56:59.111 Df WallpaperAerialsExtension[57193:8e6a7a] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'locked'
+2026-12-10 20:56:59.111 Df WallpaperAerialsExtension[57193:8e6a7b] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'locked'
+2026-12-11 06:35:28.490 Df WallpaperAerialsExtension[57193:8e6a7a] [com.apple.wallpaper:extension] update: Presentation Mode: 'locked' -> 'default'
+2026-12-11 06:35:28.491 Df WallpaperAerialsExtension[57193:8e6a7a] [com.apple.wallpaper:video-player] [FA2C6A84]: [<private>] Pause Action: Nothing (state is <private>)
+2026-12-11 06:35:28.491 Df WallpaperAerialsExtension[57193:8e6a7a] [com.apple.wallpaper:extension] update: Presentation Mode: 'locked' -> 'default'
+2026-12-11 06:35:28.491 Df WallpaperAerialsExtension[57193:8e6b95] [com.apple.wallpaper:video-player] [BEF48C63]: [<private>] Pause Action: Nothing (state is <private>)
+2026-12-11 07:28:48.830 Df WallpaperAerialsExtension[57193:8e6a7a] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'locked'
+2026-12-11 07:28:48.830 Df WallpaperAerialsExtension[57193:8e6a79] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'locked'
+2026-12-11 09:21:20.552 Df WallpaperAerialsExtension[57193:d88069] [com.apple.wallpaper:extension] update: Presentation Mode: 'locked' -> 'default'
+2026-12-11 09:21:20.552 Df WallpaperAerialsExtension[57193:d88069] [com.apple.wallpaper:video-player] [FA2C6A84]: [<private>] Pause Action: Nothing (state is <private>)
+2026-12-11 09:21:20.552 Df WallpaperAerialsExtension[57193:d88052] [com.apple.wallpaper:extension] update: Presentation Mode: 'locked' -> 'default'
+2026-12-11 09:21:20.552 Df WallpaperAerialsExtension[57193:d88069] [com.apple.wallpaper:video-player] [BEF48C63]: [<private>] Pause Action: Nothing (state is <private>)
+2026-12-11 12:25:10.253 Df WallpaperAerialsExtension[57193:d87ef8] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'idle'
+2026-12-11 12:25:10.253 Df WallpaperAerialsExtension[57193:d87ef8] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'idle'
+2026-12-11 12:53:17.060 Df WallpaperAerialsExtension[57193:fd0da9] [com.apple.wallpaper:extension] update: Presentation Mode: 'idle' -> 'locked'
+2026-12-11 12:53:17.060 Df WallpaperAerialsExtension[57193:fd0da9] [com.apple.wallpaper:extension] update: Presentation Mode: 'idle' -> 'locked'
+2026-12-11 12:53:18.028 Df WallpaperAerialsExtension[57193:d88069] [com.apple.wallpaper:extension] update: Presentation Mode: 'locked' -> 'default'
+2026-12-11 12:53:18.028 Df WallpaperAerialsExtension[57193:fd0da9] [com.apple.wallpaper:video-player] [FA2C6A84]: [<private>] Pause Action: Nothing (state is <private>)
+2026-12-11 12:53:18.028 Df WallpaperAerialsExtension[57193:fd0da9] [com.apple.wallpaper:extension] update: Presentation Mode: 'locked' -> 'default'
+2026-12-11 12:53:18.028 Df WallpaperAerialsExtension[57193:fd0da9] [com.apple.wallpaper:video-player] [BEF48C63]: [<private>] Pause Action: Nothing (state is <private>)
+2026-12-11 13:53:26.698 Df WallpaperAerialsExtension[57193:d7c9df] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'locked'
+2026-12-11 13:53:26.698 Df WallpaperAerialsExtension[57193:fd0da9] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'locked'
+2026-12-11 13:57:53.362 Df WallpaperAerialsExtension[57193:d7c9df] [com.apple.wallpaper:extension] update: Presentation Mode: 'locked' -> 'default'
+2026-12-11 13:57:53.362 Df WallpaperAerialsExtension[57193:d7c9df] [com.apple.wallpaper:video-player] [BEF48C63]: [<private>] Pause Action: Nothing (state is <private>)
+2026-12-11 13:57:53.362 Df WallpaperAerialsExtension[57193:d7c9df] [com.apple.wallpaper:extension] update: Presentation Mode: 'locked' -> 'default'
+2026-12-11 13:57:53.362 Df WallpaperAerialsExtension[57193:d88069] [com.apple.wallpaper:video-player] [FA2C6A84]: [<private>] Pause Action: Nothing (state is <private>)
+2026-12-11 14:22:45.336 Df WallpaperAerialsExtension[57193:d87ef8] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'locked'
+2026-12-11 14:22:45.336 Df WallpaperAerialsExtension[57193:103066c] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'locked'
+2026-12-11 15:39:24.393 Df WallpaperAerialsExtension[778:72ea0] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'locked'
+2026-12-11 15:39:24.393 Df WallpaperAerialsExtension[778:72ea0] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'locked'
+2026-12-11 16:17:03.404 Df WallpaperAerialsExtension[778:ca064] [com.apple.wallpaper:extension] update: Presentation Mode: 'locked' -> 'default'
+2026-12-11 16:17:03.404 Df WallpaperAerialsExtension[778:ca19e] [com.apple.wallpaper:extension] update: Presentation Mode: 'locked' -> 'default'
+2026-12-11 16:17:03.405 Df WallpaperAerialsExtension[778:ca198] [com.apple.wallpaper:video-player] [B34CFBB9]: [<private>] Pause Action: Switch to .beginRampingDown
+2026-12-11 16:17:03.405 Df WallpaperAerialsExtension[778:ca198] [com.apple.wallpaper:video-player] [B34CFBB9]: Switching player state <private> -> .beginRampingDown
+2026-12-11 16:17:03.406 Df WallpaperAerialsExtension[778:ca19c] [com.apple.wallpaper:video-player] [036075EC]: [<private>] Pause Action: Switch to .beginRampingDown
+2026-12-11 16:17:03.406 Df WallpaperAerialsExtension[778:ca19c] [com.apple.wallpaper:video-player] [036075EC]: Switching player state <private> -> .beginRampingDown
+2026-12-11 16:17:03.407 E  WallpaperAerialsExtension[778:ca064] [com.apple.wallpaper:video-player] [B34CFBB9]: Error handling sample: Error Domain=WallpaperExtensionKit.VideoSampleReadingErrors Code=4.
+2026-12-11 16:17:03.408 Df WallpaperAerialsExtension[778:ca064] [com.apple.wallpaper:video-player] [B34CFBB9]: Switching player state .beginRampingDown -> <private>
+2026-12-11 16:17:03.408 E  WallpaperAerialsExtension[778:ca064] [com.apple.wallpaper:video-player-layer] [<private>]: VideoPlayerLayer failed to acquire next sample due to error: Error Domain=WallpaperExtensionKit.VideoSampleReadingErrors Code=4
+2026-12-11 16:17:03.409 E  WallpaperAerialsExtension[778:ca19c] [com.apple.wallpaper:video-player] [036075EC]: Error handling sample: Error Domain=WallpaperExtensionKit.VideoSampleReadingErrors Code=4.
+2026-12-11 16:17:03.409 Df WallpaperAerialsExtension[778:ca19c] [com.apple.wallpaper:video-player] [036075EC]: Switching player state .beginRampingDown -> <private>
+2026-12-11 16:17:03.409 E  WallpaperAerialsExtension[778:ca19c] [com.apple.wallpaper:video-player-layer] [<private>]: VideoPlayerLayer failed to acquire next sample due to error: Error Domain=WallpaperExtensionKit.VideoSampleReadingErrors Code=4
+2026-12-11 16:22:33.367 Df WallpaperAerialsExtension[778:ca064] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'locked'
+2026-12-11 16:22:33.367 Df WallpaperAerialsExtension[778:ca19e] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'locked'
+2026-12-11 18:22:44.211 Df WallpaperAerialsExtension[778:1f8869] [com.apple.wallpaper:extension] update: Presentation Mode: 'locked' -> 'default'
+2026-12-11 18:22:44.211 Df WallpaperAerialsExtension[778:1f8869] [com.apple.wallpaper:video-player] [B34CFBB9]: [<private>] Pause Action: Nothing (state is <private>)
+2026-12-11 18:22:44.211 Df WallpaperAerialsExtension[778:ca19e] [com.apple.wallpaper:extension] update: Presentation Mode: 'locked' -> 'default'
+2026-12-11 18:22:44.211 Df WallpaperAerialsExtension[778:ca19e] [com.apple.wallpaper:video-player] [036075EC]: [<private>] Pause Action: Nothing (state is <private>)
+2026-12-11 18:52:05.856 Df WallpaperAerialsExtension[778:ca19e] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'locked'
+2026-12-11 18:52:05.856 Df WallpaperAerialsExtension[778:ca19e] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'locked'
+2026-12-11 19:59:29.179 Df WallpaperAerialsExtension[778:293400] [com.apple.wallpaper:extension] update: Presentation Mode: 'locked' -> 'default'
+2026-12-11 19:59:29.180 Df WallpaperAerialsExtension[778:293400] [com.apple.wallpaper:video-player] [036075EC]: [<private>] Pause Action: Nothing (state is <private>)
+2026-12-11 19:59:29.180 Df WallpaperAerialsExtension[778:293ce2] [com.apple.wallpaper:extension] update: Presentation Mode: 'locked' -> 'default'
+2026-12-11 19:59:29.180 Df WallpaperAerialsExtension[778:293ce2] [com.apple.wallpaper:video-player] [B34CFBB9]: [<private>] Pause Action: Nothing (state is <private>)
+2026-12-11 20:45:12.427 Df WallpaperAerialsExtension[778:293ce1] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'locked'
+2026-12-11 20:45:12.427 Df WallpaperAerialsExtension[778:293ce1] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'locked'
+2026-12-11 22:39:05.114 Df WallpaperAerialsExtension[778:40fd04] [com.apple.wallpaper:extension] update: Presentation Mode: 'locked' -> 'default'
+2026-12-11 22:39:05.114 Df WallpaperAerialsExtension[778:40fd04] [com.apple.wallpaper:video-player] [036075EC]: [<private>] Pause Action: Nothing (state is <private>)
+2026-12-11 22:39:05.114 Df WallpaperAerialsExtension[778:265e22] [com.apple.wallpaper:extension] update: Presentation Mode: 'locked' -> 'default'
+2026-12-11 22:39:05.114 Df WallpaperAerialsExtension[778:265e22] [com.apple.wallpaper:video-player] [B34CFBB9]: [<private>] Pause Action: Nothing (state is <private>)
+2026-12-11 22:40:06.633 Df WallpaperAerialsExtension[778:265e22] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'locked'
+2026-12-11 22:40:06.634 Df WallpaperAerialsExtension[778:293ce1] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'locked'
+2026-12-12 09:16:38.642 Df WallpaperAerialsExtension[778:9a5dc4] [com.apple.wallpaper:extension] update: Presentation Mode: 'locked' -> 'default'
+2026-12-12 09:16:38.642 Df WallpaperAerialsExtension[778:8e856e] [com.apple.wallpaper:video-player] [036075EC]: [<private>] Pause Action: Nothing (state is <private>)
+2026-12-12 09:16:38.642 Df WallpaperAerialsExtension[778:8e856e] [com.apple.wallpaper:extension] update: Presentation Mode: 'locked' -> 'default'
+2026-12-12 09:16:38.642 Df WallpaperAerialsExtension[778:8e856e] [com.apple.wallpaper:video-player] [B34CFBB9]: [<private>] Pause Action: Nothing (state is <private>)
+2026-12-12 11:10:46.369 Df WallpaperAerialsExtension[778:7c1405] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'locked'
+2026-12-12 11:10:46.369 Df WallpaperAerialsExtension[778:7c1405] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'locked'
+2026-12-12 12:30:07.501 Df WallpaperAerialsExtension[778:7c1405] [com.apple.wallpaper:extension] update: Presentation Mode: 'locked' -> 'default'
+2026-12-12 12:30:07.501 Df WallpaperAerialsExtension[778:7c1405] [com.apple.wallpaper:video-player] [036075EC]: [<private>] Pause Action: Nothing (state is <private>)
+2026-12-12 12:30:07.501 Df WallpaperAerialsExtension[778:9a5dc4] [com.apple.wallpaper:extension] update: Presentation Mode: 'locked' -> 'default'
+2026-12-12 12:30:07.501 Df WallpaperAerialsExtension[778:9a5dc4] [com.apple.wallpaper:video-player] [B34CFBB9]: [<private>] Pause Action: Nothing (state is <private>)
+2026-12-12 15:08:23.050 Df WallpaperAerialsExtension[778:7c1405] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'locked'
+2026-12-12 15:08:23.050 Df WallpaperAerialsExtension[778:7c1405] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'locked'
+2026-12-12 17:04:45.325 Df WallpaperAerialsExtension[778:e90c89] [com.apple.wallpaper:extension] update: Presentation Mode: 'locked' -> 'default'
+2026-12-12 17:04:45.325 Df WallpaperAerialsExtension[778:e90c89] [com.apple.wallpaper:video-player] [036075EC]: [<private>] Pause Action: Nothing (state is <private>)
+2026-12-12 17:04:45.325 Df WallpaperAerialsExtension[778:e90c89] [com.apple.wallpaper:extension] update: Presentation Mode: 'locked' -> 'default'
+2026-12-12 17:04:45.325 Df WallpaperAerialsExtension[778:e90c89] [com.apple.wallpaper:video-player] [B34CFBB9]: [<private>] Pause Action: Nothing (state is <private>)
+2026-12-12 19:06:48.618 Df WallpaperAerialsExtension[778:e90c88] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'idle'
+2026-12-12 19:06:48.618 Df WallpaperAerialsExtension[778:dc2bf3] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'idle'
+2026-12-13 08:34:51.329 Df WallpaperAerialsExtension[78853:1842695] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'locked'
+2026-12-13 08:34:51.330 Df WallpaperAerialsExtension[78853:1842695] [com.apple.wallpaper:extension] update: Presentation Mode: 'default' -> 'locked'
+2026-12-13 08:35:06.178 Df WallpaperAerialsExtension[78853:1842693] [com.apple.wallpaper:extension] update: Presentation Mode: 'locked' -> 'default'
+2026-12-13 08:35:06.178 Df WallpaperAerialsExtension[78853:1842693] [com.apple.wallpaper:extension] update: Presentation Mode: 'locked' -> 'default'
+2026-12-13 08:35:06.178 Df WallpaperAerialsExtension[78853:1842693] [com.apple.wallpaper:video-player] [8F8BEE04]: [<private>] Pause Action: Switch to .beginRampingDown
+2026-12-13 08:35:06.178 Df WallpaperAerialsExtension[78853:1842693] [com.apple.wallpaper:video-player] [8F8BEE04]: Switching player state <private> -> .beginRampingDown
+2026-12-13 08:35:06.179 Df WallpaperAerialsExtension[78853:18429e3] [com.apple.wallpaper:video-player] [DEB2C04A]: [<private>] Pause Action: Switch to .beginRampingDown
+2026-12-13 08:35:06.179 Df WallpaperAerialsExtension[78853:18429e3] [com.apple.wallpaper:video-player] [DEB2C04A]: Switching player state <private> -> .beginRampingDown
+2026-12-13 08:35:06.181 Df WallpaperAerialsExtension[78853:1842694] [com.apple.wallpaper:video-player] [DEB2C04A]: Switching player state .beginRampingDown -> <private>
+2026-12-13 08:35:06.198 Df WallpaperAerialsExtension[78853:18429e3] [com.apple.wallpaper:video-player] [8F8BEE04]: Switching player state .beginRampingDown -> <private>
